@@ -67,10 +67,17 @@ class Auth extends MX_Controller {
 
             // Create user
             $user_data = [
-                'name' => htmlspecialchars($input['name']),
+                'nama' => htmlspecialchars($input['name'] ?? $input['nama'] ?? 'User'),
                 'email' => strtolower($input['email']),
                 'password' => password_hash($input['password'], PASSWORD_BCRYPT)
             ];
+
+            // Adjust for 'name' vs 'nama' based on table structure
+            $fields = $this->db->list_fields('users');
+            if (!in_array('nama', $fields) && in_array('name', $fields)) {
+                $user_data['name'] = $user_data['nama'];
+                unset($user_data['nama']);
+            }
 
             $user_id = $this->User_model->create($user_data);
 
@@ -147,25 +154,34 @@ class Auth extends MX_Controller {
                 http_response_code(401);
                 echo json_encode([
                     'status' => false,
-                    'message' => 'Invalid credentials'
+                    'message' => 'Email tidak ditemukan'
                 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
                 exit;
             }
 
-            // Verify password
-            if (!password_verify($input['password'], $user->password)) {
+            // Verify password (supporting both hashed and plain text for existing users)
+            $is_password_correct = false;
+            if (password_verify($input['password'], $user->password)) {
+                $is_password_correct = true;
+            } elseif ($input['password'] === $user->password) {
+                // Support plain text if hash fails (for users added manually or old systems)
+                $is_password_correct = true;
+            }
+
+            if (!$is_password_correct) {
                 http_response_code(401);
                 echo json_encode([
                     'status' => false,
-                    'message' => 'Invalid credentials'
+                    'message' => 'Password salah'
                 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
                 exit;
             }
 
             // Create JWT token
+            $user_name = isset($user->nama) ? $user->nama : (isset($user->name) ? $user->name : 'User');
             $token = $this->jwt->create([
                 'id' => $user->id,
-                'name' => $user->name,
+                'name' => $user_name,
                 'email' => $user->email
             ]);
 
@@ -175,7 +191,7 @@ class Auth extends MX_Controller {
                 'message' => 'Login successful',
                 'data' => [
                     'id' => $user->id,
-                    'name' => $user->name,
+                    'username' => $user_name,
                     'email' => $user->email
                 ],
                 'access_token' => $token,

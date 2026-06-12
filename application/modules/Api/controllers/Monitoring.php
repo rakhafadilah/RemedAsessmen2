@@ -63,7 +63,12 @@ class Monitoring extends MX_Controller {
 
     private function get_all()
     {
-        $data = $this->Monitoring_model->get_all();
+        $user_id = $this->input->get('user_id');
+        if ($user_id) {
+            $data = $this->Monitoring_model->get_by_user($user_id);
+        } else {
+            $data = $this->Monitoring_model->get_all();
+        }
         $this->response(['status' => 'success', 'data' => $data]);
     }
 

@@ -43,8 +43,13 @@ class User_model extends CI_Model {
      */
     public function create($data)
     {
-        $data['created_at'] = date('Y-m-d H:i:s');
-        $data['updated_at'] = date('Y-m-d H:i:s');
+        $fields = $this->db->list_fields($this->table);
+        if (in_array('created_at', $fields)) {
+            $data['created_at'] = date('Y-m-d H:i:s');
+        }
+        if (in_array('updated_at', $fields)) {
+            $data['updated_at'] = date('Y-m-d H:i:s');
+        }
         
         $this->db->insert($this->table, $data);
         return $this->db->insert_id();

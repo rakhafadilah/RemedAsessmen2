@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    background-color: #f0f2f5;
+    background-image: url('http://localhost/smarttrafic_cam/assets/img/traffic_cam.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+.main-wrapper {
+    max-width: 1250px;
+    margin: 20px auto;
+    padding: 20px;
+    background: rgba(240, 242, 245, 0.4);
+    border-radius: 16px;
+}
